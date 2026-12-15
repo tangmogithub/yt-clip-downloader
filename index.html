@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Clip Downloader — เครื่องมือสร้างสคริปต์โหลดคลิป YouTube (yt-dlp)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <main class="container">
+    <header class="header">
+      <div class="badge">Static Web + Local yt-dlp</div>
+      <h1>YT Clip Downloader</h1>
+      <p class="subtitle">
+        วางลิงก์ YouTube เลือกความคมชัด แล้วดาวน์โหลดสคริปต์ <code>.bat</code> / <code>.sh</code> หรือคัดลอกคำสั่ง <code>yt-dlp</code> ไปรันบนเครื่องได้ทันที
+      </p>
+    </header>
+
+    <section class="card input-card">
+      <label for="youtube-url" class="field-label">ลิงก์ YouTube</label>
+      <div class="url-row">
+        <input
+          id="youtube-url"
+          type="url"
+          placeholder="https://youtu.be/drOg1MMECHI?si=ch8R2eH_1j2lElv6"
+          value="https://youtu.be/drOg1MMECHI?si=ch8R2eH_1j2lElv6"
+          autocomplete="off"
+        />
+        <button id="clear-btn" type="button" class="btn btn-ghost" title="ล้างลิงก์">ล้าง</button>
+      </div>
+      <p id="url-status" class="status-text"></p>
+
+      <div id="preview-box" class="preview-box hidden">
+        <img id="video-thumb" src="" alt="Video thumbnail" />
+        <div class="preview-meta">
+          <div class="preview-id">Video ID: <code id="video-id-text"></code></div>
+          <div id="video-title" class="preview-title">กำลังโหลดข้อมูลคลิป...</div>
+          <div id="video-author" class="preview-author"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card options-card">
+      <h2>ตั้งค่าการดาวน์โหลด</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="format-select" class="field-label">รูปแบบและคุณภาพ</label>
+          <select id="format-select">
+            <option value="mp4-best" selected>MP4 — ดีที่สุด (Best Video + Audio)</option>
+            <option value="mp4-1080">MP4 — Full HD (ไม่เกิน 1080p)</option>
+            <option value="mp4-720">MP4 — HD (ไม่เกิน 720p)</option>
+            <option value="mp4-480">MP4 — ประหยัดเน็ต (ไม่เกิน 480p)</option>
+            <option value="mp3">MP3 — เฉพาะเสียง (Audio 320k)</option>
+            <option value="m4a">M4A — เสียงต้นฉบับ (Best Audio)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="output-dir" class="field-label">โฟลเดอร์ปลายทาง (เมื่อรันสคริปต์)</label>
+          <select id="output-dir">
+            <option value="downloads" selected>โฟลเดอร์ Downloads ของเครื่อง</option>
+            <option value="current">โฟลเดอร์เดียวกับที่รันสคริปต์</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="checkbox-label">
+          <input type="checkbox" id="opt-subs" />
+          <span>โหลดซับไตเติลด้วย (ไทย / อังกฤษ ถ้ามี)</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="opt-thumb" checked />
+          <span>ฝังภาพปกคลิป (Embed Thumbnail)</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card output-card">
+      <div class="output-header">
+        <h2>คำสั่งและไฟล์สคริปต์พร้อมใช้งาน</h2>
+        <div class="actions">
+          <button id="copy-cmd-btn" type="button" class="btn btn-secondary">คัดลอกคำสั่ง</button>
+          <button id="download-bat-btn" type="button" class="btn btn-primary">ดาวน์โหลด .bat (Windows)</button>
+          <button id="download-sh-btn" type="button" class="btn btn-secondary">ดาวน์โหลด .sh (Mac/Linux)</button>
+        </div>
+      </div>
+      <pre class="code-block"><code id="command-preview"></code></pre>
+      <p id="action-feedback" class="feedback-text" aria-live="polite"></p>
+    </section>
+
+    <section class="card guide-card">
+      <h2>วิธีใช้งานครั้งแรก (Windows)</h2>
+      <ol class="steps-list">
+        <li>
+          ติดตั้ง <code>yt-dlp</code> และ <code>ffmpeg</code> (ทำครั้งเดียว) โดยเปิด PowerShell แล้วรันคำสั่ง:
+          <div class="mini-code-row">
+            <code id="install-cmd">winget install yt-dlp.yt-dlp Gyan.FFmpeg</code>
+            <button id="copy-install-btn" type="button" class="btn btn-ghost btn-sm">คัดลอก</button>
+          </div>
+        </li>
+        <li>กดปุ่ม <strong>ดาวน์โหลด .bat (Windows)</strong> ด้านบน แล้วดับเบิลคลิกไฟล์ที่ได้เพื่อเริ่มดาวน์โหลดคลิป</li>
+        <li>ไฟล์วิดีโอจะถูกบันทึกไว้ในโฟลเดอร์ที่เลือก (ค่าเริ่มต้นคือ <code>Downloads</code>)</li>
+      </ol>
+      <p class="note">
+        หมายเหตุ: GitHub Pages เป็นเว็บ Static จึงไม่สามารถดึงไฟล์จาก YouTube บนเซิร์ฟเวอร์โดยตรงได้ เครื่องมือนี้จึงสร้างสคริปต์ <code>yt-dlp</code> ให้เครื่องของคุณดาวน์โหลดจาก YouTube โดยตรงอย่างปลอดภัยและได้ความละเอียดเต็มที่
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
